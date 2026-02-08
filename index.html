@@ -1,32 +1,32 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Lista de Tarefas</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Lista de Tarefas</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<div class="container">
-    <h1>Lista de Tarefas</h1>
+  <div class="container">
+    <h1>📝 Lista de Tarefas</h1>
 
-    <input type="text" id="tarefa" placeholder="Digite uma tarefa">
-    <button onclick="clicou()">Adicionar</button>
-
-    <p id="res"></p>
-
-    <div class="filtros">
-        <button onclick="mudarFiltro('todas')">Todas</button>
-        <button onclick="mudarFiltro('pendentes')">Pendentes</button>
-        <button onclick="mudarFiltro('concluidas')">Concluídas</button>
+    <div class="input-area">
+      <input id="tarefa" type="text" placeholder="Digite uma tarefa..." />
+      <button onclick="adicionarTarefa()">Adicionar</button>
     </div>
 
     <p id="contador"></p>
 
-    <ul id="lista"></ul>
-</div>
+    <div class="filtros">
+      <button onclick="setFiltro('todas')">Todas</button>
+      <button onclick="setFiltro('pendentes')">Pendentes</button>
+      <button onclick="setFiltro('concluidas')">Concluídas</button>
+    </div>
 
-<script src="script.js"></script>
+    <ul id="lista"></ul>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>

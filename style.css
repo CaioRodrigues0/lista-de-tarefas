@@ -12,31 +12,64 @@ body {
 
 .container {
   background: #fff;
-  width: 100%;
   max-width: 500px;
+  width: 100%;
   padding: 20px;
-  border-radius: 8px;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
 }
 
-input, button {
+h1 {
+  text-align: center;
+}
+
+.input-area {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+input {
+  flex: 1;
   padding: 10px;
-  margin-top: 5px;
 }
 
 button {
+  padding: 10px;
   cursor: pointer;
+}
+
+.filtros {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
 }
 
 li {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 8px;
+  padding: 10px;
+  border-bottom: 1px solid #eee;
 }
 
-@media (max-width: 480px) {
-  li {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+li:last-child {
+  border-bottom: none;
+}
+
+.concluida span {
+  text-decoration: line-through;
+  color: #888;
+}
+
+.editar-input {
+  flex: 1;
+  padding: 6px;
 }

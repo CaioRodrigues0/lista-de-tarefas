@@ -1,129 +1,111 @@
 let tarefas = JSON.parse(localStorage.getItem('tarefas')) || []
 let filtroAtual = 'todas'
 
-function validarLista(texto) {
-    const tarefaVal = texto.trim()
-
-    if (tarefaVal === '') {
-        return { sucesso: false, erro: 'Campo vazio' }
-    }
-
-    return { sucesso: true, valor: tarefaVal }
+function salvarLocalStorage() {
+  localStorage.setItem('tarefas', JSON.stringify(tarefas))
 }
 
-function clicou() {
-    const tarefaEl = document.getElementById('tarefa')
-    const resEl = document.getElementById('res')
+function adicionarTarefa() {
+  const input = document.getElementById('tarefa')
+  const texto = input.value.trim()
 
-    const resultado = validarLista(tarefaEl.value)
+  if (texto === '') return
 
-    if (!resultado.sucesso) {
-        resEl.innerText = resultado.erro
-        return
-    }
+  tarefas.push({
+    texto,
+    concluida: false,
+    editando: false
+  })
 
-    tarefas.push({
-        texto: resultado.valor,
-        concluida: false
-    })
-
-    salvarTarefas()
-    listarTarefas()
-
-    resEl.innerText = 'Tarefa adicionada com sucesso!'
-    tarefaEl.value = ''
+  input.value = ''
+  salvarLocalStorage()
+  renderizar()
 }
 
-function mudarFiltro(filtro) {
-    filtroAtual = filtro
-    listarTarefas()
+function setFiltro(filtro) {
+  filtroAtual = filtro
+  renderizar()
 }
 
-function tarefasFiltradas() {
-    if (filtroAtual === 'pendentes') {
-        return tarefas.filter(t => !t.concluida)
+function renderizar() {
+  const lista = document.getElementById('lista')
+  const contador = document.getElementById('contador')
+  lista.innerHTML = ''
+
+  let tarefasFiltradas = tarefas.filter(t => {
+    if (filtroAtual === 'pendentes') return !t.concluida
+    if (filtroAtual === 'concluidas') return t.concluida
+    return true
+  })
+
+  tarefasFiltradas.sort((a, b) => a.concluida - b.concluida)
+
+  contador.innerText = `Total: ${tarefas.length} | Pendentes: ${tarefas.filter(t => !t.concluida).length}`
+
+  for (let i = 0; i < tarefasFiltradas.length; i++) {
+    const tarefa = tarefasFiltradas[i]
+    const li = document.createElement('li')
+    if (tarefa.concluida) li.classList.add('concluida')
+
+    const checkbox = document.createElement('input')
+    checkbox.type = 'checkbox'
+    checkbox.checked = tarefa.concluida
+    checkbox.onchange = () => {
+      tarefa.concluida = checkbox.checked
+      salvarLocalStorage()
+      renderizar()
     }
 
-    if (filtroAtual === 'concluidas') {
-        return tarefas.filter(t => t.concluida)
-    }
+    li.appendChild(checkbox)
 
-    return tarefas
-}
+    if (tarefa.editando) {
+      const inputEdit = document.createElement('input')
+      inputEdit.value = tarefa.texto
+      inputEdit.className = 'editar-input'
 
-function listarTarefas() {
-    const listaEl = document.getElementById('lista')
-    listaEl.innerHTML = ''
-
-    const lista = tarefasFiltradas()
-
-    for (let i = 0; i < lista.length; i++) {
-        const tarefa = lista[i]
-        const li = document.createElement('li')
-
-        const checkbox = document.createElement('input')
-        checkbox.type = 'checkbox'
-        checkbox.checked = tarefa.concluida
-
-        checkbox.addEventListener('change', () => {
-            tarefa.concluida = checkbox.checked
-            salvarTarefas()
-            listarTarefas()
-        })
-
-        const texto = document.createElement('span')
-        texto.innerText = tarefa.texto
-
-        if (tarefa.concluida) {
-            texto.style.textDecoration = 'line-through'
+      inputEdit.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          tarefa.texto = inputEdit.value.trim()
+          tarefa.editando = false
+          salvarLocalStorage()
+          renderizar()
         }
+      })
 
-        const btnEditar = document.createElement('button')
-        btnEditar.innerText = 'Editar'
-        btnEditar.onclick = () => editarTarefa(tarefa)
-
-        const btnRemover = document.createElement('button')
-        btnRemover.innerText = 'Remover'
-        btnRemover.onclick = () => removerTarefa(tarefa)
-
-        li.appendChild(checkbox)
-        li.appendChild(texto)
-        li.appendChild(btnEditar)
-        li.appendChild(btnRemover)
-
-        listaEl.appendChild(li)
+      li.appendChild(inputEdit)
+    } else {
+      const span = document.createElement('span')
+      span.innerText = tarefa.texto
+      li.appendChild(span)
     }
 
-    atualizarContador()
-}
-
-function editarTarefa(tarefa) {
-    const novoTexto = prompt('Editar tarefa:', tarefa.texto)
-
-    if (novoTexto && novoTexto.trim() !== '') {
-        tarefa.texto = novoTexto.trim()
-        salvarTarefas()
-        listarTarefas()
+    const btnEditar = document.createElement('button')
+    btnEditar.innerText = 'Editar'
+    btnEditar.onclick = () => {
+      tarefa.editando = true
+      renderizar()
     }
+
+    const btnRemover = document.createElement('button')
+    btnRemover.innerText = 'X'
+    btnRemover.onclick = () => {
+      tarefas = tarefas.filter(t => t !== tarefa)
+      salvarLocalStorage()
+      renderizar()
+    }
+
+    li.appendChild(btnEditar)
+    li.appendChild(btnRemover)
+    lista.appendChild(li)
+  }
 }
 
-function removerTarefa(tarefa) {
-    tarefas = tarefas.filter(t => t !== tarefa)
-    salvarTarefas()
-    listarTarefas()
-}
+renderizar()
 
-function atualizarContador() {
-    const total = tarefas.length
-    const concluidas = tarefas.filter(t => t.concluida).length
-    const pendentes = total - concluidas
+const inputTarefa = document.getElementById('tarefa')
 
-    document.getElementById('contador').innerText =
-        `Total: ${total} | Pendentes: ${pendentes} | Concluídas: ${concluidas}`
-}
-
-function salvarTarefas() {
-    localStorage.setItem('tarefas', JSON.stringify(tarefas))
-}
-
-listarTarefas()
+inputTarefa.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    adicionarTarefa()
+  }
+})
